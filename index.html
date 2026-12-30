@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Gate Allocation System (AGAS)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            background: #12355b;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #dbeafe;
+        }
+
+        nav {
+            background: #1d4f7a;
+            text-align: center;
+            padding: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 14px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: #93c5fd;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 25px auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            text-align: center;
+            border-top: 4px solid #1677c8;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            color: #12355b;
+            font-size: 14px;
+        }
+
+        .stat-card p {
+            font-size: 26px;
+            font-weight: bold;
+            margin: 8px 0 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        }
+
+        h2 {
+            color: #12355b;
+            margin-top: 0;
+            border-bottom: 2px solid #dbeafe;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #1677c8;
+            box-shadow: 0 0 0 3px rgba(22, 119, 200, 0.15);
+        }
+
+        button.btn-primary {
+            background: #1677c8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            margin-top: 18px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button.btn-primary:hover {
+            background: #0f5f9e;
+        }
+
+        button.btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        th {
+            background: #12355b;
+            color: white;
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* Status & Size Badges */
+        .status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .assigned { background: #16a34a; }
+        .available { background: #0284c7; }
+        .conflict { background: #dc2626; }
+        .maintenance { background: #ea580c; }
+
+        .size-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .size-super {
+            background: #ede9fe;
+            color: #5b21b6;
+            border: 1px solid #c4b5fd;
+        }
+
+        .size-heavy {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .size-medium {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .size-small {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        /* Flight Live Preview Card */
+        .flight-preview-box {
+            grid-column: 1 / -1;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .preview-details {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .preview-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .preview-val {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .compatibility-alert {
+            grid-column: 1 / -1;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #f87171;
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #4ade80;
+            color: #166534;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border: 1px solid #fde047;
+            color: #854d0e;
+        }
+
+        /* Quick Model Pills */
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #334155;
+            transition: all 0.15s;
+        }
+
+        .chip:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .chip.chip-super { border-left: 3px solid #7c3aed; }
+        .chip.chip-heavy { border-left: 3px solid #2563eb; }
+        .chip.chip-medium { border-left: 3px solid #059669; }
+        .chip.chip-small { border-left: 3px solid #d97706; }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #12355b;
+            color: white;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>✈ Airport Gate Allocation System (AGAS)</h1>
+        <p>Intelligent Gate Scheduling, Physical Stand Compatibility & Flight Operations</p>
+    </header>
+
+    <nav>
+        <a href="#allocate">Assign Gate</a>
+        <a href="#flight">Register Flight</a>
+        <a href="#schedule">Master Schedule</a>
+        <a href="#gates">Gate Inventory</a>
+    </nav>
+
+    <main class="container">
+
+        <!-- System Stats -->
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Gates</h3>
+                <p>7</p>
+            </div>
+            <div class="stat-card">
+                <h3>Available Gates</h3>
+                <p>6</p>
+            </div>
+            <div class="stat-card">
+                <h3>Flights Today</h3>
+                <p>8</p>
+            </div>
+            <div class="stat-card">
+                <h3>Allocated</h3>
+                <p>6</p>
+            </div>
+            <div class="stat-card" style="border-top-color: #7c3aed;">
+                <h3>Super / Heavy Flights</h3>
+                <p>5</p>
+            </div>
+        </section>
+
+        <!-- 1. GATE ALLOCATION FORM -->
+        <section class="card" id="allocate">
+            <h2>
+                <span>Gate Allocation Form</span>
+                <span style="font-size: 13px; font-weight: normal; color: #64748b;">Enforces: PL/SQL Gate Capacity & Maintenance Triggers</span>
+            </h2>
+
+            <form action="allocate_gate.php" method="POST" id="gateAllocationForm">
+                <div class="form-grid">
+                    <div>
+                        <label for="flight_id">
+                            Select Flight 
+                            <span style="color:#64748b; font-weight:normal; font-size:12px;">(Aircraft & Size shown)</span>
+                        </label>
+                        <select id="flight_id" name="flight_id" required onchange="handleFlightSelection()">
+                            <option value="">-- Choose Flight --</option>
+                            <option value="FL-101" data-model="Airbus A380" data-size="Super" data-airline="Emirates" data-route="LHR → DXB">EK002 - Emirates (Airbus A380 · Super)</option>
+                            <option value="FL-102" data-model="Boeing 777" data-size="Heavy" data-airline="British Airways" data-route="LHR → DXB">BA107 - British Airways (Boeing 777 · Heavy)</option>
+                            <option value="FL-103" data-model="Airbus A350" data-size="Heavy" data-airline="Lufthansa" data-route="FRA → DXB">LH630 - Lufthansa (Airbus A350 · Heavy)</option>
+                            <option value="FL-104" data-model="Boeing 737" data-size="Medium" data-airline="flydubai" data-route="KWI → DXB">FZ015 - flydubai (Boeing 737 · Medium)</option>
+                            <option value="FL-105" data-model="ATR-72" data-size="Small" data-airline="flydubai" data-route="OMRK → DXB">FZ991 - flydubai (ATR-72 · Small)</option>
+                            <option value="FL-106" data-model="Boeing 777" data-size="Heavy" data-airline="Emirates" data-route="DXB → BOM">EK501 - Emirates (Boeing 777 · Heavy)</option>
+                            <option value="FL-107" data-model="Airbus A380" data-size="Super" data-airline="Emirates" data-route="DXB → JFK">EK201 - Emirates (Airbus A380 · Super)</option>
+                            <option value="FL-108" data-model="Boeing 787-9" data-size="Heavy" data-airline="British Airways" data-route="LHR → DXB">BA108 - British Airways (Boeing 787-9 · Heavy)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="gate_id">
+                            Select Gate
+                            <span style="color:#64748b; font-weight:normal; font-size:12px;">(Physical capacity indicated)</span>
+                        </label>
+                        <select id="gate_id" name="gate_id" required onchange="validateGateCompatibility()">
+                            <option value="">-- Choose Gate --</option>
+                            <option value="G-T3-A1" data-size="Super" data-status="Available">T3-A1 - Super (Available)</option>
+                            <option value="G-T3-B1" data-size="Heavy" data-status="Available">T3-B1 - Heavy (Available)</option>
+                            <option value="G-T1-C1" data-size="Heavy" data-status="Available">T1-C1 - Heavy (Available)</option>
+                            <option value="G-T1-C2" data-size="Medium" data-status="Available">T1-C2 - Medium (Available)</option>
+                            <option value="G-T2-E1" data-size="Medium" data-status="Available">T2-E1 - Medium (Available)</option>
+                            <option value="G-T2-E2" data-size="Small" data-status="Available">T2-E2 - Small (Available)</option>
+                            <option value="G-T2-E3" data-size="Medium" data-status="Maintenance">T2-E3 - Medium (Maintenance)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="start_time">Start Time</label>
+                        <input type="datetime-local" id="start_time" name="start_time" required value="2026-10-15T08:00">
+                    </div>
+
+                    <div>
+                        <label for="end_time">End Time</label>
+                        <input type="datetime-local" id="end_time" name="end_time" required value="2026-10-15T09:30">
+                    </div>
+
+                    <div>
+                        <label for="buffer_minutes">Buffer Minutes</label>
+                        <input type="number" id="buffer_minutes" name="buffer_minutes" value="15" min="5" max="60">
+                    </div>
+
+                    <!-- Flight Details Live Card -->
+                    <div class="flight-preview-box" id="flightPreviewBox">
+                        <div class="preview-details">
+                            <span style="font-size: 20px;">ℹ️</span>
+                            <div class="preview-item">
+                                <span class="preview-label">Flight Selection</span>
+                                <span class="preview-val" id="prevFlightVal">None selected</span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Aircraft Model</span>
+                                <span class="preview-val" id="prevModelVal">—</span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Aircraft Size Category</span>
+                                <span class="preview-val" id="prevSizeVal">—</span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Stand Requirement</span>
+                                <span class="preview-val" id="prevGateReqVal">Select flight to see required gate type</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Gate Compatibility Alert -->
+                    <div class="compatibility-alert" id="compatibilityAlert"></div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 15px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="filterCompatibleOnly" onchange="toggleFilterCompatible()" style="width: auto; cursor: pointer;">
+                        <label for="filterCompatibleOnly" style="margin: 0; cursor: pointer; font-size: 13px; font-weight: normal;">
+                            Show only compatible gates for selected flight
+                        </label>
+                    </div>
+                    <button type="submit" id="submitAllocationBtn" class="btn-primary">Confirm Gate Allocation</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 2. REGISTER NEW FLIGHT (WITH SMART SIZE AUTO-DETECTION) -->
+        <section class="card" id="flight">
+            <h2>
+                <span>Register New Flight</span>
+                <span style="font-size: 13px; font-weight: normal; color: #64748b;">✨ With Aircraft Size Auto-Detection</span>
+            </h2>
+
+            <form action="add_flight.php" method="POST" id="registerFlightForm">
+                <div class="form-grid">
+                    <div>
+                        <label for="flight_number">Flight Number</label>
+                        <input type="text" id="flight_number" name="flight_number" placeholder="Example: EK502" required style="text-transform: uppercase;">
+                    </div>
+
+                    <div>
+                        <label for="airline_id">Airline</label>
+                        <select id="airline_id" name="airline_id" required>
+                            <option value="AL-EK">Emirates (EK)</option>
+                            <option value="AL-BA">British Airways (BA)</option>
+                            <option value="AL-LH">Lufthansa (LH)</option>
+                            <option value="AL-FZ">flydubai (FZ)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="aircraft_model">
+                            Aircraft Model 
+                            <span style="color:#16a34a; font-weight:600; font-size:12px;">(Auto-detects Size)</span>
+                        </label>
+                        <input type="text" id="aircraft_model" name="aircraft_model" list="aircraftList" 
+                               placeholder="Type or select model (e.g. Boeing 777)" 
+                               required oninput="autoDetectAircraftSize(this.value)">
+                        <datalist id="aircraftList">
+                            <option value="Airbus A380">Super (MTOW 575 tons, double-decker)</option>
+                            <option value="Antonov An-225">Super (MTOW 640 tons)</option>
+                            <option value="Boeing 777-300ER">Heavy (MTOW 351 tons, widebody)</option>
+                            <option value="Boeing 777-200LR">Heavy (MTOW 347 tons, widebody)</option>
+                            <option value="Boeing 787-9 Dreamliner">Heavy (MTOW 254 tons, widebody)</option>
+                            <option value="Boeing 787-8 Dreamliner">Heavy (MTOW 227 tons, widebody)</option>
+                            <option value="Boeing 747-8">Heavy (MTOW 447 tons, widebody)</option>
+                            <option value="Boeing 747-400">Heavy (MTOW 396 tons, widebody)</option>
+                            <option value="Airbus A350-900">Heavy (MTOW 280 tons, widebody)</option>
+                            <option value="Airbus A350-1000">Heavy (MTOW 319 tons, widebody)</option>
+                            <option value="Airbus A330-300">Heavy (MTOW 242 tons, widebody)</option>
+                            <option value="Airbus A330-900neo">Heavy (MTOW 251 tons, widebody)</option>
+                            <option value="Airbus A340-600">Heavy (MTOW 368 tons, widebody)</option>
+                            <option value="Boeing 767-300ER">Heavy (MTOW 186 tons, widebody)</option>
+                            <option value="Boeing 737-800">Medium (MTOW 79 tons, narrowbody)</option>
+                            <option value="Boeing 737 MAX 8">Medium (MTOW 82 tons, narrowbody)</option>
+                            <option value="Boeing 737-700">Medium (MTOW 70 tons, narrowbody)</option>
+                            <option value="Airbus A320neo">Medium (MTOW 79 tons, narrowbody)</option>
+                            <option value="Airbus A321neo">Medium (MTOW 97 tons, narrowbody)</option>
+                            <option value="Airbus A220-300">Medium (MTOW 67 tons, narrowbody)</option>
+                            <option value="Embraer E195-E2">Medium (MTOW 61 tons, regional jet)</option>
+                            <option value="ATR-72">Small (MTOW 23 tons, regional turboprop)</option>
+                            <option value="ATR-42">Small (MTOW 18 tons, regional turboprop)</option>
+                            <option value="Bombardier Dash 8 Q400">Small (MTOW 29 tons, regional turboprop)</option>
+                            <option value="Bombardier CRJ-200">Small (MTOW 24 tons, regional jet)</option>
+                        </datalist>
+
+                        <!-- Quick Model Preset Chips -->
+                        <div class="chip-group">
+                            <span class="chip chip-super" onclick="selectPresetAircraft('Airbus A380')">Airbus A380 (Super)</span>
+                            <span class="chip chip-heavy" onclick="selectPresetAircraft('Boeing 777')">Boeing 777 (Heavy)</span>
+                            <span class="chip chip-heavy" onclick="selectPresetAircraft('Airbus A350')">Airbus A350 (Heavy)</span>
+                            <span class="chip chip-heavy" onclick="selectPresetAircraft('Boeing 787-9')">Boeing 787 (Heavy)</span>
+                            <span class="chip chip-medium" onclick="selectPresetAircraft('Boeing 737')">Boeing 737 (Medium)</span>
+                            <span class="chip chip-medium" onclick="selectPresetAircraft('Airbus A320')">Airbus A320 (Medium)</span>
+                            <span class="chip chip-small" onclick="selectPresetAircraft('ATR-72')">ATR-72 (Small)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="aircraft_size">
+                            Aircraft Size Category
+                            <span id="autoDetectNotice" style="color: #16a34a; font-weight: normal; font-size: 11px;"></span>
+                        </label>
+                        <select id="aircraft_size" name="aircraft_size" required>
+                            <option value="">-- Select Size --</option>
+                            <option value="Super">Super (MTOW &gt; 560 tons: A380)</option>
+                            <option value="Heavy">Heavy (MTOW &ge; 136 tons: B777, B787, A350, A330)</option>
+                            <option value="Medium">Medium (19t – 136t: B737, A320, A321)</option>
+                            <option value="Small">Small (MTOW &le; 19 tons: ATR-72, Dash 8)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="flight_nature">Flight Nature</label>
+                        <select id="flight_nature" name="flight_nature">
+                            <option value="Arrival">Arrival</option>
+                            <option value="Departure">Departure</option>
+                            <option value="Turnaround">Turnaround</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="origin">Origin Airport (IATA)</label>
+                        <input type="text" id="origin" name="origin" placeholder="LHR" maxlength="5" required style="text-transform: uppercase;">
+                    </div>
+
+                    <div>
+                        <label for="dest">Destination Airport (IATA)</label>
+                        <input type="text" id="dest" name="dest" placeholder="DXB" maxlength="5" required style="text-transform: uppercase;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Register Flight</button>
+            </form>
+        </section>
+
+        <!-- 3. MASTER FLIGHT SCHEDULE (WITH AIRCRAFT SIZE BADGES) -->
+        <section class="card" id="schedule">
+            <h2>
+                <span>Master Flight Schedule</span>
+                <span style="font-size: 13px; font-weight: normal; color: #64748b;">Live Overview with Aircraft Classification</span>
+            </h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Flight</th>
+                            <th>Airline</th>
+                            <th>Aircraft Model</th>
+                            <th>Aircraft Size</th>
+                            <th>Route</th>
+                            <th>Gate</th>
+                            <th>Time Window</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>EK002</b></td>
+                            <td>Emirates</td>
+                            <td>Airbus A380</td>
+                            <td><span class="size-badge size-super">Super</span></td>
+                            <td>LHR → DXB</td>
+                            <td><b>T3-A1</b></td>
+                            <td>06:00 - 07:30</td>
+                            <td><span class="status assigned">Assigned</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>BA107</b></td>
+                            <td>British Airways</td>
+                            <td>Boeing 777</td>
+                            <td><span class="size-badge size-heavy">Heavy</span></td>
+                            <td>LHR → DXB</td>
+                            <td><b>T3-B1</b></td>
+                            <td>07:15 - 09:30</td>
+                            <td><span class="status assigned">Assigned</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>LH630</b></td>
+                            <td>Lufthansa</td>
+                            <td>Airbus A350</td>
+                            <td><span class="size-badge size-heavy">Heavy</span></td>
+                            <td>FRA → DXB</td>
+                            <td><b>T1-C1</b></td>
+                            <td>08:00 - 10:30</td>
+                            <td><span class="status assigned">Assigned</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>FZ015</b></td>
+                            <td>flydubai</td>
+                            <td>Boeing 737</td>
+                            <td><span class="size-badge size-medium">Medium</span></td>
+                            <td>KWI → DXB</td>
+                            <td><b>T2-E1</b></td>
+                            <td>08:30 - 10:00</td>
+                            <td><span class="status assigned">Assigned</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>FZ991</b></td>
+                            <td>flydubai</td>
+                            <td>ATR-72</td>
+                            <td><span class="size-badge size-small">Small</span></td>
+                            <td>OMRK → DXB</td>
+                            <td><b>T2-E2</b></td>
+                            <td>07:00 - 08:15</td>
+                            <td><span class="status assigned">Assigned</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>EK501</b></td>
+                            <td>Emirates</td>
+                            <td>Boeing 777</td>
+                            <td><span class="size-badge size-heavy">Heavy</span></td>
+                            <td>DXB → BOM</td>
+                            <td><b>T1-C1</b></td>
+                            <td>11:30 - 13:00</td>
+                            <td><span class="status assigned">Assigned</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>FZ777</b></td>
+                            <td>flydubai</td>
+                            <td>Boeing 737</td>
+                            <td><span class="size-badge size-medium">Medium</span></td>
+                            <td>DOH → DXB</td>
+                            <td><span style="color:#dc2626; font-weight:bold;">T3-A1</span></td>
+                            <td>07:00 - 08:30</td>
+                            <td><span class="status conflict">Conflict (Overlap)</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. GATE INVENTORY & SIZE CAPACITIES -->
+        <section class="card" id="gates">
+            <h2>
+                <span>Gate Inventory & Stand Capacities</span>
+                <span style="font-size: 13px; font-weight: normal; color: #64748b;">Physical Stand Geometry & Status</span>
+            </h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Gate ID</th>
+                            <th>Terminal</th>
+                            <th>Gate Number</th>
+                            <th>Max Size Capacity</th>
+                            <th>Compatible Aircraft Sizes</th>
+                            <th>Operational Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>G-T3-A1</b></td>
+                            <td>Terminal 3</td>
+                            <td>A1</td>
+                            <td><span class="size-badge size-super">Super</span></td>
+                            <td><span style="color:#059669; font-weight:500;">Super, Heavy, Medium, Small (All)</span></td>
+                            <td><span class="status available">Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>G-T3-B1</b></td>
+                            <td>Terminal 3</td>
+                            <td>B1</td>
+                            <td><span class="size-badge size-heavy">Heavy</span></td>
+                            <td>Heavy, Medium, Small</td>
+                            <td><span class="status available">Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>G-T1-C1</b></td>
+                            <td>Terminal 1</td>
+                            <td>C1</td>
+                            <td><span class="size-badge size-heavy">Heavy</span></td>
+                            <td>Heavy, Medium, Small</td>
+                            <td><span class="status available">Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>G-T1-C2</b></td>
+                            <td>Terminal 1</td>
+                            <td>C2</td>
+                            <td><span class="size-badge size-medium">Medium</span></td>
+                            <td>Medium, Small</td>
+                            <td><span class="status available">Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>G-T2-E1</b></td>
+                            <td>Terminal 2</td>
+                            <td>E1</td>
+                            <td><span class="size-badge size-medium">Medium</span></td>
+                            <td>Medium, Small</td>
+                            <td><span class="status available">Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>G-T2-E2</b></td>
+                            <td>Terminal 2</td>
+                            <td>E2</td>
+                            <td><span class="size-badge size-small">Small</span></td>
+                            <td>Small only (Regional)</td>
+                            <td><span class="status available">Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>G-T2-E3</b></td>
+                            <td>Terminal 2</td>
+                            <td>E3</td>
+                            <td><span class="size-badge size-medium">Medium</span></td>
+                            <td><span style="color:#dc2626;">None (Stand Under Servicing)</span></td>
+                            <td><span class="status maintenance">Maintenance</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Airport Gate Allocation System (AGAS) | Academic DBMS Project &copy; 2026
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        // Size Hierarchy Definition (matches Oracle fn_size_rank)
+        const SIZE_RANKS = {
+            'Super': 4,
+            'Heavy': 3,
+            'Medium': 2,
+            'Small': 1
+        };
+
+        // Aircraft Model Knowledge Base for Instant Auto-Detection
+        const AIRCRAFT_KNOWLEDGE = [
+            { pattern: /380|an-225/i, size: 'Super', name: 'Airbus A380', mtow: '>560 tons' },
+            { pattern: /777|triple\s*seven|787|dreamliner|a350|350|a330|330|747|jumbo|a340|340|767/i, size: 'Heavy', name: 'Widebody', mtow: '≥136 tons' },
+            { pattern: /737|a320|320|a321|321|a319|319|a220|220|e190|e195|embraer|crj-?900|crj-?700/i, size: 'Medium', name: 'Narrowbody', mtow: '19t – 136t' },
+            { pattern: /atr|dash|q400|crj-?200|erj|cessna|beech|saab|turboprop/i, size: 'Small', name: 'Regional Turboprop', mtow: '≤19 tons' }
+        ];
+
+        // 1. Flight Selection Change Handler
+        function handleFlightSelection() {
+            const flightSelect = document.getElementById('flight_id');
+            const selectedOpt = flightSelect.options[flightSelect.selectedIndex];
+
+            const previewBox = document.getElementById('flightPreviewBox');
+            const prevFlightVal = document.getElementById('prevFlightVal');
+            const prevModelVal = document.getElementById('prevModelVal');
+            const prevSizeVal = document.getElementById('prevSizeVal');
+            const prevGateReqVal = document.getElementById('prevGateReqVal');
+
+            if (!flightSelect.value) {
+                prevFlightVal.textContent = 'None selected';
+                prevModelVal.textContent = '—';
+                prevSizeVal.textContent = '—';
+                prevGateReqVal.textContent = 'Select flight to see required gate type';
+                document.getElementById('compatibilityAlert').style.display = 'none';
+                return;
+            }
+
+            const flightNum = selectedOpt.text.split(' - ')[0];
+            const model = selectedOpt.getAttribute('data-model') || 'Standard';
+            const size = selectedOpt.getAttribute('data-size') || 'Medium';
+            const airline = selectedOpt.getAttribute('data-airline') || '';
+
+            prevFlightVal.textContent = `${flightNum} (${airline})`;
+            prevModelVal.textContent = model;
+            
+            // Render Badge
+            const badgeClass = `size-${size.toLowerCase()}`;
+            prevSizeVal.innerHTML = `<span class="size-badge ${badgeClass}">${size}</span>`;
+
+            // Required Gate
+            if (size === 'Super') {
+                prevGateReqVal.innerHTML = `<span style="color:#7c3aed; font-weight:bold;">Requires Super Gate (e.g. T3-A1)</span>`;
+            } else if (size === 'Heavy') {
+                prevGateReqVal.innerHTML = `<span style="color:#2563eb; font-weight:bold;">Requires Heavy or Super Gate</span>`;
+            } else if (size === 'Medium') {
+                prevGateReqVal.innerHTML = `<span style="color:#059669; font-weight:bold;">Requires Medium, Heavy, or Super Gate</span>`;
+            } else {
+                prevGateReqVal.innerHTML = `<span style="color:#d97706; font-weight:bold;">Compatible with Any Gate (Small, Med, Heavy, Super)</span>`;
+            }
+
+            // Update gate dropdown annotations
+            updateGateDropdownAnnotations(size);
+
+            // Re-validate gate compatibility
+            validateGateCompatibility();
+        }
+
+        // 2. Annotate Gate Dropdown Options
+        function updateGateDropdownAnnotations(flightSize) {
+            const gateSelect = document.getElementById('gate_id');
+            const flightRank = SIZE_RANKS[flightSize] || 1;
+
+            for (let i = 1; i < gateSelect.options.length; i++) {
+                const opt = gateSelect.options[i];
+                const gateSize = opt.getAttribute('data-size');
+                const gateStatus = opt.getAttribute('data-status');
+                const gateRank = SIZE_RANKS[gateSize] || 1;
+                const baseName = opt.value.replace('G-', '');
+
+                if (gateStatus === 'Maintenance') {
+                    opt.textContent = `${baseName} - ${gateSize} (⛔ Under Maintenance)`;
+                    opt.style.color = '#dc2626';
+                } else if (gateRank >= flightRank) {
+                    opt.textContent = `${baseName} - ${gateSize} (✅ Compatible)`;
+                    opt.style.color = '#16a34a';
+                } else {
+                    opt.textContent = `${baseName} - ${gateSize} (❌ Too Small for ${flightSize})`;
+                    opt.style.color = '#94a3b8';
+                }
+            }
+        }
+
+        // 3. Live Gate Compatibility Validation
+        function validateGateCompatibility() {
+            const flightSelect = document.getElementById('flight_id');
+            const gateSelect = document.getElementById('gate_id');
+            const alertBox = document.getElementById('compatibilityAlert');
+            const submitBtn = document.getElementById('submitAllocationBtn');
+
+            if (!flightSelect.value || !gateSelect.value) {
+                alertBox.style.display = 'none';
+                submitBtn.disabled = false;
+                return;
+            }
+
+            const selectedFlight = flightSelect.options[flightSelect.selectedIndex];
+            const flightSize = selectedFlight.getAttribute('data-size');
+            const flightModel = selectedFlight.getAttribute('data-model');
+            const flightNum = selectedFlight.text.split(' - ')[0];
+
+            const selectedGate = gateSelect.options[gateSelect.selectedIndex];
+            const gateSize = selectedGate.getAttribute('data-size');
+            const gateStatus = selectedGate.getAttribute('data-status');
+            const gateName = selectedGate.value.replace('G-', '');
+
+            const flightRank = SIZE_RANKS[flightSize] || 1;
+            const gateRank = SIZE_RANKS[gateSize] || 1;
+
+            alertBox.style.display = 'block';
+
+            if (gateStatus === 'Maintenance') {
+                alertBox.className = 'compatibility-alert alert-error';
+                alertBox.innerHTML = `
+                    <b>⛔ GATE REJECTION WARNING:</b> Gate <b>${gateName}</b> is currently under <b>Maintenance</b>.<br>
+                    Oracle trigger <code>trg_validate_gate_assignment</code> will reject this allocation with <code>ORA-20001</code>. Please choose an Available gate.
+                `;
+                submitBtn.disabled = true;
+                return;
+            }
+
+            if (flightRank > gateRank) {
+                alertBox.className = 'compatibility-alert alert-error';
+                alertBox.innerHTML = `
+                    <b>⚠️ SIZE MISMATCH REJECTION WARNING:</b> Flight <b>${flightNum}</b> is a <b>${flightSize}</b> aircraft (<code>${flightModel}</code>), but Gate <b>${gateName}</b> only supports up to <b>${gateSize}</b> aircraft.<br>
+                    Oracle PL/SQL trigger <code>trg_validate_gate_assignment</code> will intercept this with: <code>ORA-20002: Flight ${flightNum} (${flightSize}) exceeds max capacity of Gate ${gateName} (${gateSize})</code>.<br>
+                    <b>Fix:</b> Select a gate with capacity &ge; <b>${flightSize}</b>.
+                `;
+                submitBtn.disabled = true;
+                return;
+            }
+
+            // Valid
+            alertBox.className = 'compatibility-alert alert-success';
+            alertBox.innerHTML = `
+                <b>✅ PERFECT MATCH:</b> Gate <b>${gateName}</b> (Max: <b>${gateSize}</b>) can safely accommodate Flight <b>${flightNum}</b> (<b>${flightSize}</b> - ${flightModel}). Database size constraints passed!
+            `;
+            submitBtn.disabled = false;
+        }
+
+        // 4. Toggle Filter to show only compatible gates
+        function toggleFilterCompatible() {
+            const checkbox = document.getElementById('filterCompatibleOnly');
+            const flightSelect = document.getElementById('flight_id');
+            const gateSelect = document.getElementById('gate_id');
+
+            if (!flightSelect.value) {
+                checkbox.checked = false;
+                alert('Please select a flight first to filter compatible gates.');
+                return;
+            }
+
+            const flightSize = flightSelect.options[flightSelect.selectedIndex].getAttribute('data-size');
+            const flightRank = SIZE_RANKS[flightSize] || 1;
+
+            for (let i = 1; i < gateSelect.options.length; i++) {
+                const opt = gateSelect.options[i];
+                const gateSize = opt.getAttribute('data-size');
+                const gateStatus = opt.getAttribute('data-status');
+                const gateRank = SIZE_RANKS[gateSize] || 1;
+
+                if (checkbox.checked) {
+                    if (gateRank < flightRank || gateStatus === 'Maintenance') {
+                        opt.hidden = true;
+                    } else {
+                        opt.hidden = false;
+                    }
+                } else {
+                    opt.hidden = false;
+                }
+            }
+        }
+
+        // 5. Smart Auto-Detection for Flight Registration
+        function autoDetectAircraftSize(modelInput) {
+            const trimmed = modelInput.trim();
+            const sizeSelect = document.getElementById('aircraft_size');
+            const notice = document.getElementById('autoDetectNotice');
+
+            if (!trimmed) {
+                notice.textContent = '';
+                return;
+            }
+
+            for (const item of AIRCRAFT_KNOWLEDGE) {
+                if (item.pattern.test(trimmed)) {
+                    sizeSelect.value = item.size;
+                    notice.textContent = `✨ Auto-detected: ${item.size} (${item.mtow})`;
+                    return;
+                }
+            }
+
+            notice.textContent = '';
+        }
+
+        // 6. Quick Preset Chips Handler
+        function selectPresetAircraft(modelName) {
+            const input = document.getElementById('aircraft_model');
+            input.value = modelName;
+            autoDetectAircraftSize(modelName);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            handleFlightSelection();
+        });
+    </script>
+
+</body>
+</html>
